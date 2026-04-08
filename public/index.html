@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ecosistema Digital ADSO</title>
+    <style>
+        body { 
+            background-color: #f0f4f0; 
+            color: #2d5a27; 
+            font-family: 'Comic Sans MS', cursive, sans-serif; 
+            padding: 20px;
+        }
+
+        .jardin {
+            background: white;
+            border: 3px solid #8eb486;
+            padding: 25px;
+            border-radius: 30px;
+            max-width: 650px;
+            margin: auto;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .seccion-zen {
+            background: #f9fff9;
+            border-radius: 20px;
+            margin: 15px 0;
+            padding: 15px;
+            border: 1px dashed #8eb486;
+        }
+
+        button {
+            background: #8eb486;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 4px;
+        }
+
+        button:hover { background: #6a9c5f; transform: scale(1.05); }
+
+        #buzon-eco {
+            height: 100px;
+            overflow-y: auto;
+            border: 2px solid #e0eee0;
+            background: #fff;
+            padding: 10px;
+            margin: 10px 0;
+            font-style: italic;
+        }
+
+        .tierra {
+            width: 100%;
+            height: 10px;
+            background: #8b4513;
+            margin-top: 50px;
+            position: relative;
+        }
+
+        #arbol {
+            width: 20px;
+            background: #2d5a27;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: height 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="jardin">
+    <h1>🌱 Ecosistema en Vivo</h1>
+    <p>Habitantes: <span id="habitantes">0</span></p>
+
+    <div class="seccion-zen">
+        <h3>¿Qué flor sembramos hoy?</h3>
+        <button onclick="enviarFlor('Girasol')">🌻 Girasol</button>
+        <button onclick="enviarFlor('Lirio')">🪷 Lirio</button>
+        <button onclick="enviarFlor('Rosa')">🌹 Rosa</button>
+        <div id="votos-flores" style="font-size: 0.9rem; margin-top: 10px;"></div>
+    </div>
+
+    <div class="seccion-zen">
+        <h3>🌊 Susurros del Bosque</h3>
+        <div id="buzon-eco"></div>
+        <input type="text" id="eco-input" placeholder="Deja un mensaje..." style="border-radius: 10px; border: 1px solid #ccc; padding: 5px;">
+        <button onclick="enviarEco()">Enviar</button>
+    </div>
+
+    <div class="seccion-zen">
+        <h3>🌳 El Árbol del Conocimiento</h3>
+        <button onclick="socket.emit('arbol:regar')">💧 REGAR ÁRBOL</button>
+        <div class="tierra">
+            <div id="arbol"></div>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    // --- ENCUESTA ---
+    function enviarFlor(f) { socket.emit('flor:votar', f); }
+    socket.on('bosque:estado', d => {
+        let h = "";
+        for(let f in d.opciones) h += ` | ${f}: ${d.opciones[f]} `;
+        document.getElementById('votos-flores').innerText = h;
+    });
+    socket.on('bosque:habitantes', n => document.getElementById('habitantes').innerText = n);
+
+    // --- CHAT ---
+    function enviarEco() {
+        const i = document.getElementById('eco-input');
+        if(i.value) { socket.emit('naturaleza:eco', i.value); i.value = ''; }
+    }
+    socket.on('naturaleza:susurro', d => {
+        const b = document.getElementById('buzon-eco');
+        b.innerHTML += `<div style="color:#6a9c5f">🍃 ${d.autor}: ${d.mensaje}</div>`;
+        b.scrollTop = b.scrollHeight;
+    });
+
+    // --- JUEGO ---
+    socket.on('arbol:crecimiento', h => {
+        document.getElementById('arbol').style.height = h + "px";
+    });
+</script>
+</body>
+</html>
